@@ -1,0 +1,3 @@
+[functions.kinodom-invite]
+# The handler verifies the caller with Auth /user before invoking any RPC.
+verify_jwt = false

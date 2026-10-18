@@ -1,0 +1,6 @@
+{
+  "name": "kinodom",
+  "main": "cloudflare-worker.js",
+  "compatibility_date": "2026-10-18",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] }
+}

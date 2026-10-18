@@ -1,0 +1,10 @@
+const fs=require('node:fs');
+let s=fs.readFileSync('dist/app.js','utf8');
+s=s.replace("case'reset-password':showModal", "case'reset-password':if(location.protocol!=='file:'){location.href='./recovery.html';break;}showModal");
+s=s.replace("const email=String(fd.get('email')),password=", "const email=String(fd.get('email')).trim(),password=");
+s=s.replace("catch(e){toast(e.message||'Не удалось выполнить действие');}","catch(e){let message=e.message||'Не удалось выполнить действие';if(/invalid login credentials/i.test(message))message='Неверная почта или пароль. Введите пароль первой регистрации или нажмите «Забыли пароль?». Повторная регистрация не меняет пароль.';const form=btn?.form;if(form&&['auth-form','room-form','reset-form'].includes(form.id)){let note=form.querySelector('[data-form-error]');if(!note){note=document.createElement('p');note.dataset.formError='';note.className='notice error space';note.setAttribute('role','alert');form.prepend(note);}note.textContent=message;note.scrollIntoView({block:'center'});}toast(message);}");
+s=s.replace("async function boot(){try{", "async function boot(){const callback=new URLSearchParams(location.hash.slice(1));if(location.protocol!=='file:'&&(callback.get('type')==='recovery'||callback.has('error_description'))){location.replace('./recovery.html'+location.hash);return;}try{");
+s=s.replace('Версия 1.1','Версия 1.2');fs.writeFileSync('dist/app.js',s);
+s=fs.readFileSync('dist/sw.js','utf8').replace('kinodom-shell-1.1.0-isolated','kinodom-shell-1.2.0-recovery').replace("const FILES=['./',","const FILES=['./recovery.html','./recovery.js','./',");
+s=s.replace("if(e.request.mode==='navigate'){", "if(e.request.mode==='navigate'){const page=u.pathname.endsWith('/recovery.html')?'./recovery.html':'./index.html';").replace("c.put('./index.html',copy)","c.put(page,copy)").replace("caches.match('./index.html')","caches.match(page)");fs.writeFileSync('dist/sw.js',s);
+const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version='1.2.0';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');

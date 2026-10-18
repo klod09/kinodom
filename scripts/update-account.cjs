@@ -1,0 +1,14 @@
+const fs=require('node:fs');let s=fs.readFileSync('dist/app.js','utf8');
+s=s.replace("import * as catalog from './catalog.js';","import * as catalog from './catalog.js';\nimport {accountPanel} from './account.js';");
+const start=s.indexOf('<section><div class="block"><h2>Синхронизация</h2>'),end=s.indexOf('<details class="block"><summary>Подключение каталога TMDB',start);
+if(start<0||end<0)throw Error('Account panel anchor missing');s=s.slice(0,start)+'<section>${accountPanel()}'+s.slice(end);
+s=s.replace("case'logout':", "case'email-login':{const f=$('#auth-form'),input=f.querySelector('[name=email]');if(!input.reportValidity())break;await cloud.loginLink(input.value.trim());let notice=f.querySelector('[data-email-notice]');if(!notice){notice=document.createElement('p');notice.dataset.emailNotice='';notice.className='notice space';f.prepend(notice);}notice.textContent='Откройте новое письмо на этом устройстве и нажмите ссылку для входа. Пароль не нужен.';notice.scrollIntoView({block:'center'});break;}\n case'check-invites':await cloud.loadRoom();render();break;\n case'logout':");
+s=s.replace("case'auth-form':", "case'email-invite-form':{const result=await cloud.inviteByEmail(String(fd.get('name')),String(fd.get('email')),!!fd.get('copy'));render();toast(result.message);break;}\ncase'email-accept-form':await cloud.acceptEmailInvite(String(fd.get('invitation')),String(fd.get('name')));render();toast('Вы присоединились к общему Кинодому');break;\ncase'auth-form':");
+s=s.replace("['auth-form','room-form','reset-form']", "['auth-form','room-form','reset-form','email-invite-form','email-accept-form']");
+s=s.replace("if(btn.name==='signup')", "if(btn?.name==='signup')");
+s=s.replace("try{await store.init();await render();", "try{await store.init();await cloud.acceptCallback();await render();");
+s=s.replace('Версия 1.2','Версия 1.3');fs.writeFileSync('dist/app.js',s);
+s=fs.readFileSync('dist/cloud.js','utf8').replace("for(const m of members)settings.names", "hasPartner=members.length>=2;for(const m of members)settings.names");s=s.replace("session=null;persist();cloudStatus=", "session=null;pendingInvites=[];inviteStatus=null;hasPartner=false;persist();cloudStatus=");fs.writeFileSync('dist/cloud.js',s);
+s=fs.readFileSync('dist/sw.js','utf8').replace('kinodom-shell-1.2.0-recovery','kinodom-shell-1.3.0-email-invites').replace("const FILES=[", "const FILES=['./account.js',");fs.writeFileSync('dist/sw.js',s);
+s=fs.readFileSync('scripts/build-standalone.mjs','utf8').replace("'catalog','app'", "'catalog','account','app'");fs.writeFileSync('scripts/build-standalone.mjs',s);
+const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version='1.3.0';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');

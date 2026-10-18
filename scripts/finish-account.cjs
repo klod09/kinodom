@@ -1,0 +1,2 @@
+const fs=require('node:fs');let s=fs.readFileSync('dist/app.js','utf8').replace("callback.get('type')==='recovery'||callback.has('error_description')", "callback.get('type')==='recovery'");fs.writeFileSync('dist/app.js',s);
+s=fs.readFileSync('dist/account.js','utf8').replace('${!cloud.signedIn()?auth:', '${cloud.authMessage?`<p class="notice error space" role="alert">${esc(cloud.authMessage)}</p>`:\'\'}${!cloud.signedIn()?auth:');fs.writeFileSync('dist/account.js',s);

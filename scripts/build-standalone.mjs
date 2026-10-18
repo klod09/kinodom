@@ -1,0 +1,9 @@
+// Сборка одного автономного HTML без сторонних пакетов.
+import {readFile,writeFile} from 'node:fs/promises';
+const root=new URL('../dist/',import.meta.url),modules=['core','store','cloud','catalog','account','app'];
+let output='const modules={},cache={};function require(name){if(cache[name])return cache[name];const exp={};cache[name]=exp;modules[name](require,exp);return exp;}\n';
+for(const name of modules){let source=await readFile(new URL(name+'.js',root),'utf8');const exported=[...source.matchAll(/export\s+(?:async\s+)?(?:function|const|let)\s+(\w+)/g)].map(m=>m[1]);source=source.replace(/import\s+\{([^}]+)\}\s+from\s+'\.\/(\w+)\.js';/g,(_,keys,n)=>`const {${keys.replace(/\s+as\s+/g,':')}}=require('${n}');`).replace(/import\s+\*\s+as\s+(\w+)\s+from\s+'\.\/(\w+)\.js';/g,(_,key,n)=>`const ${key}=require('${n}');`).replace(/export\s+(?=(?:async\s+)?(?:function|const|let)\b)/g,'').replace(/import\('\.\/core\.js'\)/g,"Promise.resolve(require('core'))");output+=`modules.${name}=function(require,exports){\n${source}\n${exported.map(n=>`Object.defineProperty(exports,'${n}',{enumerable:true,get:()=>${n}});`).join('\n')}\n};\n`;}
+const css=await readFile(new URL('style.css',root),'utf8'),config=await readFile(new URL('config.js',root),'utf8');
+let html=await readFile(new URL('index.html',root),'utf8');
+html=html.replace(/<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>/g,'').replace('<link rel="stylesheet" href="./style.css">',`<style>${css}</style>`).replace('<script src="./config.js"></script>',`<script>${config}</script>`).replace('<script type="module" src="./app.js"></script>',`<script>(()=>{${output}\nrequire('app');})();</script>`);
+await writeFile(new URL('../Kinodom.html',import.meta.url),html);console.log('Kinodom.html готов: '+Math.round(Buffer.byteLength(html)/1024)+' КБ');

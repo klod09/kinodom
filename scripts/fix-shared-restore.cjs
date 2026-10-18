@@ -1,0 +1,1 @@
+const fs=require('node:fs');let s=fs.readFileSync('dist/store.js','utf8').replace('list.push(...sharedLegacyCopies(data.events,scope,events));','if(settings.room)list.push(...sharedLegacyCopies(data.events,scope,events));');fs.writeFileSync('dist/store.js',s);
